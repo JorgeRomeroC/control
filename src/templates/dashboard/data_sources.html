@@ -1,0 +1,99 @@
+{% extends "dashboard/layout.html" %}
+
+{% block dashboard_content %}
+  {% if active_organization and active_membership %}
+    <section class="grid gap-4 md:grid-cols-3">
+      <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+        <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Fuentes activas</p>
+        <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ stats.active_sources_count }}</p>
+        <p class="mt-2 text-sm text-fire-muted">Integraciones disponibles para la organización activa.</p>
+      </article>
+      <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+        <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Con login</p>
+        <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ stats.login_sources_count }}</p>
+        <p class="mt-2 text-sm text-fire-muted">Fuentes que requieren sesión autenticada.</p>
+      </article>
+      <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+        <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Con caché</p>
+        <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ stats.cache_sources_count }}</p>
+        <p class="mt-2 text-sm text-fire-muted">Fuentes aptas para reutilizar resultados recientes.</p>
+      </article>
+    </section>
+
+    <section class="mt-6 grid gap-6 xl:grid-cols-[1.45fr_1fr]">
+      <article class="overflow-hidden rounded-2xl border border-fire-border bg-fire-card">
+        <div class="border-b border-fire-border px-5 py-4">
+          <h3 class="text-lg font-semibold text-fire-dark">Fuentes externas configuradas</h3>
+          <p class="mt-1 text-sm text-fire-muted">Estado, requisitos de autenticación y riesgo operativo por fuente.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="table-head">
+                <th class="px-4 py-4">Nombre</th>
+                <th class="px-4 py-4">Tipo</th>
+                <th class="px-4 py-4">Login</th>
+                <th class="px-4 py-4">Cookies</th>
+                <th class="px-4 py-4">Riesgo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for source in all_data_sources %}
+                <tr class="border-t border-fire-border">
+                  <td class="table-cell">
+                    <div class="flex flex-col">
+                      <span class="font-medium">{{ source.name }}</span>
+                      <span class="text-dashboard-xs text-fire-muted">Jobs: {{ source.total_jobs }}</span>
+                    </div>
+                  </td>
+                  <td class="table-cell">{{ source.get_source_type_display }}</td>
+                  <td class="table-cell">{% if source.requires_login %}Sí{% else %}No{% endif %}</td>
+                  <td class="table-cell">{% if source.uses_cookies %}Sí{% else %}No{% endif %}</td>
+                  <td class="table-cell">{{ source.get_block_risk_level_display }}</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="px-4 py-8 text-center text-sm text-fire-muted">
+                    No hay fuentes configuradas para la organización activa.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+        <h3 class="text-lg font-semibold text-fire-dark">Resumen por fuente</h3>
+        <ul class="mt-4 space-y-3">
+          {% for source in all_data_sources %}
+            <li class="rounded-xl border border-fire-border px-4 py-3">
+              <div class="flex items-center justify-between gap-4">
+                <div>
+                  <p class="font-medium text-fire-dark">{{ source.name }}</p>
+                  <p class="mt-1 text-xs text-fire-muted">{{ source.get_source_type_display }}</p>
+                </div>
+                {% if source.blocked_jobs %}
+                  <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">Bloqueos: {{ source.blocked_jobs }}</span>
+                {% else %}
+                  <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">Done: {{ source.done_jobs }}</span>
+                {% endif %}
+              </div>
+            </li>
+          {% empty %}
+            <li class="rounded-xl border border-fire-border px-4 py-4 text-sm text-fire-muted">
+              Aún no hay datos de fuentes para mostrar.
+            </li>
+          {% endfor %}
+        </ul>
+      </article>
+    </section>
+  {% else %}
+    <section class="rounded-2xl border border-fire-border bg-fire-card px-6 py-8">
+      <h3 class="text-lg font-semibold text-fire-dark">Sin organización activa</h3>
+      <p class="mt-3 max-w-2xl text-sm text-fire-muted">
+        El usuario autenticado no tiene una membresía activa o una organización predeterminada disponible.
+      </p>
+    </section>
+  {% endif %}
+{% endblock %}

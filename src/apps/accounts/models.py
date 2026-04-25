@@ -22,41 +22,5 @@ class User(AbstractUser):
         verbose_name = "usuario"
         verbose_name_plural = "usuarios"
 
-    @property
-    def active_organization_membership(self):
-        prefetched_memberships = getattr(self, "_prefetched_objects_cache", {}).get(
-            "organization_memberships"
-        )
-        if prefetched_memberships is not None:
-            active_memberships = [
-                membership
-                for membership in prefetched_memberships
-                if membership.is_active and membership.organization.is_active
-            ]
-            if not active_memberships:
-                return None
-
-            active_memberships.sort(
-                key=lambda membership: (
-                    not membership.is_default,
-                    membership.organization.name.lower(),
-                )
-            )
-            return active_memberships[0]
-
-        return (
-            self.organization_memberships.select_related("organization")
-            .filter(is_active=True, organization__is_active=True)
-            .order_by("-is_default", "organization__name")
-            .first()
-        )
-
-    @property
-    def active_organization(self):
-        membership = self.active_organization_membership
-        if membership is None:
-            return None
-        return membership.organization
-
     def __str__(self):
         return self.full_name or self.username

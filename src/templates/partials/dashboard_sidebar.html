@@ -15,7 +15,7 @@
 
     <nav class="flex flex-1 flex-col text-sm">
       <div class="flex flex-col gap-2">
-        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 rounded-lg bg-fire-bg px-3 py-2 font-medium text-fire-dark">
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium {% if active_nav == 'dashboard' %}bg-fire-bg text-fire-dark{% else %}text-fire-muted hover:bg-fire-bg hover:text-fire-dark{% endif %}">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M2 4C2 2.89543 2.89543 2 4 2H8C9.10457 2 10 2.89543 10 4V8C10 9.10457 9.10457 10 8 10H4C2.89543 10 2 9.10457 2 8V4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
             <path d="M10 4C10 2.89543 10.8954 2 12 2H16C17.1046 2 18 2.89543 18 4V8C18 9.10457 17.1046 10 16 10H12C10.8954 10 10 9.10457 10 8V4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
@@ -25,30 +25,30 @@
           <span>Dashboard</span>
         </a>
 
-        <span class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-fire-muted opacity-70">
+        <a href="{% url 'dashboard_users' %}" class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium {% if active_nav == 'users' %}bg-fire-bg text-fire-dark{% else %}text-fire-muted hover:bg-fire-bg hover:text-fire-dark{% endif %}">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M10 10C11.6569 10 13 8.65685 13 7C13 5.34315 11.6569 4 10 4C8.34315 4 7 5.34315 7 7C7 8.65685 8.34315 10 10 10Z" stroke="currentColor" stroke-width="1.5"/>
             <path d="M4 18C4 15.7909 6.68629 14 10 14C13.3137 14 16 15.7909 16 18" stroke="currentColor" stroke-width="1.5"/>
           </svg>
           <span>Usuarios</span>
-        </span>
+        </a>
 
-        <span class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-fire-muted opacity-70">
+        <a href="{% url 'dashboard_automations' %}" class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium {% if active_nav == 'automations' %}bg-fire-bg text-fire-dark{% else %}text-fire-muted hover:bg-fire-bg hover:text-fire-dark{% endif %}">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M4 5.5C4 4.67157 4.67157 4 5.5 4H14.5C15.3284 4 16 4.67157 16 5.5V14.5C16 15.3284 15.3284 16 14.5 16H5.5C4.67157 16 4 15.3284 4 14.5V5.5Z" stroke="currentColor" stroke-width="1.5"/>
             <path d="M7 8H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
             <path d="M7 11H11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
           <span>Automatizaciones</span>
-        </span>
+        </a>
 
-        <span class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-fire-muted opacity-70">
+        <a href="{% url 'dashboard_data_sources' %}" class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium {% if active_nav == 'data_sources' %}bg-fire-bg text-fire-dark{% else %}text-fire-muted hover:bg-fire-bg hover:text-fire-dark{% endif %}">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M5 6.5C5 5.67157 5.67157 5 6.5 5H13.5C14.3284 5 15 5.67157 15 6.5V13.5C15 14.3284 14.3284 15 13.5 15H6.5C5.67157 15 5 14.3284 5 13.5V6.5Z" stroke="currentColor" stroke-width="1.5"/>
             <path d="M8 8H12V12H8V8Z" stroke="currentColor" stroke-width="1.5"/>
           </svg>
           <span>Fuentes externas</span>
-        </span>
+        </a>
       </div>
 
       <div class="mt-auto space-y-3 pt-6">

@@ -1,0 +1,84 @@
+{% extends "dashboard/layout.html" %}
+
+{% block dashboard_content %}
+  {% if active_organization and active_membership %}
+    <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      {% include "partials/dashboard_stat_card.html" with label="Jobs hoy" value=stats.jobs_today_count help_text="Ejecuciones creadas hoy para la organización activa." %}
+      {% include "partials/dashboard_stat_card.html" with label="Éxito" value=stats.jobs_success_count help_text="Jobs finalizados correctamente en el tenant." %}
+      {% include "partials/dashboard_stat_card.html" with label="Reintentos" value=stats.jobs_retry_count help_text="Jobs marcados para backoff o nuevo intento." %}
+      {% include "partials/dashboard_stat_card.html" with label="Bloqueos" value=stats.jobs_blocked_count help_text="Jobs detenidos por captcha, bloqueo o revisión manual." %}
+    </section>
+
+    <section class="mt-6 grid gap-6 xl:grid-cols-[1.45fr_1fr]">
+      <article class="overflow-hidden rounded-2xl border border-fire-border bg-fire-card">
+        <div class="border-b border-fire-border px-5 py-4">
+          <h3 class="text-lg font-semibold text-fire-dark">Listado operativo de jobs</h3>
+          <p class="mt-1 text-sm text-fire-muted">Estado, prioridad y trazabilidad visible de las automatizaciones del tenant.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="table-head">
+                <th class="px-4 py-4">Fuente</th>
+                <th class="px-4 py-4">Tipo</th>
+                <th class="px-4 py-4">Estado</th>
+                <th class="px-4 py-4">Prioridad</th>
+                <th class="px-4 py-4">Intentos</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for job in all_jobs %}
+                <tr class="border-t border-fire-border">
+                  <td class="table-cell">
+                    <div class="flex flex-col">
+                      <span class="font-medium">{{ job.data_source.name }}</span>
+                      <span class="text-dashboard-xs text-fire-muted">{{ job.created_at|date:"d/m/Y H:i" }}</span>
+                    </div>
+                  </td>
+                  <td class="table-cell">{{ job.get_job_type_display }}</td>
+                  <td class="table-cell">
+                    <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">{{ job.get_status_display }}</span>
+                  </td>
+                  <td class="table-cell">{{ job.get_priority_display }}</td>
+                  <td class="table-cell">{{ job.attempts }} / {{ job.max_attempts }}</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="px-4 py-8 text-center text-sm text-fire-muted">
+                    Aún no existen jobs para la organización activa.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="overflow-hidden rounded-2xl border border-fire-border bg-fire-card">
+        <div class="border-b border-fire-border px-5 py-4">
+          <h3 class="text-lg font-semibold text-fire-dark">Eventos recientes</h3>
+          <p class="mt-1 text-sm text-fire-muted">Secuencia visible de inicio, caché, reintento, bloqueo y cierre.</p>
+        </div>
+        <div class="divide-y divide-fire-border">
+          {% for event in all_events %}
+            <div class="px-5 py-4">
+              <p class="font-medium text-fire-dark">{{ event.message }}</p>
+              <p class="mt-1 text-xs text-fire-muted">{{ event.job.data_source.name }} · {{ event.get_event_type_display }} · Job #{{ event.job_id }}</p>
+            </div>
+          {% empty %}
+            <div class="px-5 py-8 text-sm text-fire-muted">
+              Todavía no hay eventos para la organización activa.
+            </div>
+          {% endfor %}
+        </div>
+      </article>
+    </section>
+  {% else %}
+    <section class="rounded-2xl border border-fire-border bg-fire-card px-6 py-8">
+      <h3 class="text-lg font-semibold text-fire-dark">Sin organización activa</h3>
+      <p class="mt-3 max-w-2xl text-sm text-fire-muted">
+        El usuario autenticado no tiene una membresía activa o una organización predeterminada disponible.
+      </p>
+    </section>
+  {% endif %}
+{% endblock %}

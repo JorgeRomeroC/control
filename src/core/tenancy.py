@@ -1,10 +1,12 @@
 from django.core.exceptions import ImproperlyConfigured
 
+from src.apps.organizations.services import get_active_organization_for_user
+
 
 def filter_queryset_by_active_organization(
     queryset, user, organization_field="organization"
 ):
-    organization = getattr(user, "active_organization", None)
+    organization = get_active_organization_for_user(user)
     if organization is None:
         return queryset.none()
 

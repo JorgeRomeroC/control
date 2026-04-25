@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | Factoring Ops Monitor{% endblock %}
+
+{% block body %}
+  {% include "partials/dashboard_preloader.html" %}
+  <div class="min-h-screen bg-fire-bg">
+    <input type="checkbox" id="sidebar-toggle" class="peer sr-only">
+
+    {% include "partials/dashboard_sidebar.html" %}
+
+    <div class="min-h-screen lg:pl-60">
+      {% include "partials/dashboard_overlay.html" %}
+      {% include "partials/dashboard_header.html" %}
+
+      <main class="px-4 py-6 lg:px-6">
+        {% include "partials/dashboard_breadcrumb.html" with page_title=page_title %}
+        {% block dashboard_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+{% endblock %}
