@@ -1,0 +1,9 @@
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <nav aria-label="Breadcrumb">
+    <ol class="flex items-center gap-2 text-xs text-fire-muted">
+      <li><a href="{% url 'dashboard' %}" class="hover:text-fire-primary">Inicio</a></li>
+      <li>/</li>
+      <li class="text-fire-dark">{{ page_title|default:"Dashboard" }}</li>
+    </ol>
+  </nav>
+</div>

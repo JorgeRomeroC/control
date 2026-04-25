@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Factoring Ops Monitor{% endblock %}
+
+{% block body %}
+  {% include "partials/dashboard_preloader.html" %}
+  <div class="min-h-screen bg-fire-bg">
+    <input type="checkbox" id="sidebar-toggle" class="peer sr-only">
+
+    {% include "partials/dashboard_sidebar.html" %}
+
+    <div class="min-h-screen lg:pl-60">
+      {% include "partials/dashboard_overlay.html" %}
+      {% include "partials/dashboard_header.html" %}
+
+      <main class="px-4 py-6 lg:px-6">
+        {% include "partials/dashboard_breadcrumb.html" with page_title="Dashboard" %}
+
+        {% if active_organization and active_membership %}
+          <section class="grid gap-4 md:grid-cols-3">
+            <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+              <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Organización</p>
+              <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ active_organization.name }}</p>
+              <p class="mt-2 text-sm text-fire-muted">Tenant activo del usuario autenticado.</p>
+            </article>
+
+            <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+              <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Miembros activos</p>
+              <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ stats.active_members_count }}</p>
+              <p class="mt-2 text-sm text-fire-muted">Usuarios habilitados dentro de esta organización.</p>
+            </article>
+
+            <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+              <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Rol actual</p>
+              <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ active_membership.get_role_display }}</p>
+              <p class="mt-2 text-sm text-fire-muted">Nivel de acceso del usuario actual en el tenant.</p>
+            </article>
+          </section>
+
+          <section class="mt-6 grid gap-6 xl:grid-cols-[1.5fr_0.95fr]">
+            <article class="overflow-hidden rounded-2xl border border-fire-border bg-fire-card">
+              <div class="border-b border-fire-border px-5 py-4">
+                <h3 class="text-lg font-semibold text-fire-dark">Miembros del tenant</h3>
+                <p class="mt-1 text-sm text-fire-muted">Vista general del acceso disponible por organización.</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full">
+                  <thead>
+                    <tr class="table-head">
+                      <th class="px-4 py-4">Usuario</th>
+                      <th class="px-4 py-4">Correo electrónico</th>
+                      <th class="px-4 py-4">Rol</th>
+                      <th class="px-4 py-4">Predeterminada</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for membership in memberships %}
+                      <tr class="border-t border-fire-border">
+                        <td class="table-cell">
+                          <div class="flex flex-col">
+                            <span class="font-medium">{{ membership.user.full_name|default:membership.user.username }}</span>
+                            <span class="text-dashboard-xs text-fire-muted">@{{ membership.user.username }}</span>
+                          </div>
+                        </td>
+                        <td class="table-cell">{{ membership.user.email }}</td>
+                        <td class="table-cell">{{ membership.get_role_display }}</td>
+                        <td class="table-cell">
+                          {% if membership.is_default %}
+                            <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">Sí</span>
+                          {% else %}
+                            <span class="text-fire-muted">No</span>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% empty %}
+                      <tr>
+                        <td colspan="4" class="px-4 py-8 text-center text-sm text-fire-muted">
+                          No hay miembros disponibles para la organización activa.
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <div class="space-y-6">
+              <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+                <h3 class="text-lg font-semibold text-fire-dark">Resumen</h3>
+                <dl class="mt-4 space-y-4 text-sm">
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-fire-muted">Slug</dt>
+                    <dd class="font-medium text-fire-dark">{{ active_organization.slug }}</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-fire-muted">Correo</dt>
+                    <dd class="font-medium text-fire-dark">{{ request.user.email }}</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-fire-muted">Administradores</dt>
+                    <dd class="font-medium text-fire-dark">{{ stats.admin_members_count }}</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-fire-muted">Accesos compartidos</dt>
+                    <dd class="font-medium text-fire-dark">{{ stats.multi_organization_members_count }}</dd>
+                  </div>
+                </dl>
+              </article>
+
+              <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+                <h3 class="text-lg font-semibold text-fire-dark">Organizaciones disponibles</h3>
+                <ul class="mt-4 space-y-3">
+                  {% for membership in user_memberships %}
+                    <li class="flex items-center justify-between gap-4 rounded-xl border border-fire-border px-4 py-3">
+                      <div>
+                        <p class="font-medium text-fire-dark">{{ membership.organization.name }}</p>
+                        <p class="mt-1 text-xs text-fire-muted">{{ membership.get_role_display }}</p>
+                      </div>
+                      {% if membership.organization_id == active_organization.id %}
+                        <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">Activa</span>
+                      {% else %}
+                        <span class="text-xs text-fire-muted">Disponible</span>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </article>
+            </div>
+          </section>
+        {% else %}
+          <section class="rounded-2xl border border-fire-border bg-fire-card px-6 py-8">
+            <h3 class="text-lg font-semibold text-fire-dark">Sin organización activa</h3>
+            <p class="mt-3 max-w-2xl text-sm text-fire-muted">
+              El usuario autenticado no tiene una membresía activa o una organización predeterminada disponible.
+            </p>
+          </section>
+        {% endif %}
+      </main>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,112 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap")
+layer(base);
+
+@import "tailwindcss";
+@source "../../templates";
+
+@theme {
+  --font-*: initial;
+  --font-outfit: Outfit, sans-serif;
+
+  --breakpoint-*: initial;
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  --text-dashboard-xs: 12px;
+  --text-dashboard-xs--line-height: 18px;
+  --text-dashboard-sm: 14px;
+  --text-dashboard-sm--line-height: 20px;
+  --text-dashboard-base: 16px;
+  --text-dashboard-base--line-height: 24px;
+  --text-dashboard-lg: 18px;
+  --text-dashboard-lg--line-height: 28px;
+  --text-dashboard-xl: 22px;
+  --text-dashboard-xl--line-height: 32px;
+
+  --color-fire-dark: #2d5a4c;
+  --color-fire-primary: #5e8c7a;
+  --color-fire-sage: #92ada1;
+  --color-fire-light: #b9c8a7;
+  --color-fire-bg: #ebece6;
+  --color-fire-card: #ffffff;
+  --color-fire-ink: #244239;
+  --color-fire-muted: #627a70;
+  --color-fire-border: #d8dfd6;
+  --color-fire-soft: #f6f7f2;
+  --color-fire-success: #4c7d69;
+  --color-fire-warning: #a88750;
+  --color-fire-danger: #b65b57;
+
+  --shadow-panel: 0 20px 45px -22px rgba(45, 90, 76, 0.28);
+  --shadow-soft: 0 10px 30px -18px rgba(45, 90, 76, 0.18);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-fire-border, currentColor);
+  }
+
+  body {
+    @apply bg-fire-bg font-outfit text-dashboard-base text-fire-ink antialiased;
+    background-image:
+      radial-gradient(circle at top left, rgba(185, 200, 167, 0.38), transparent 32%),
+      linear-gradient(135deg, rgba(94, 140, 122, 0.05), rgba(235, 236, 230, 0));
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply text-fire-ink;
+  }
+
+  a {
+    @apply transition-colors duration-200;
+  }
+}
+
+@utility panel-card {
+  @apply rounded-3xl border border-fire-border bg-fire-card shadow-[var(--shadow-soft)];
+}
+
+@utility panel-shell {
+  @apply rounded-[2rem] border border-white/60 bg-white/55 shadow-[var(--shadow-panel)] backdrop-blur-sm;
+}
+
+@utility nav-link {
+  @apply flex items-center gap-3 rounded-2xl px-4 py-3 text-dashboard-sm font-medium text-fire-muted transition-colors duration-200 hover:bg-fire-soft hover:text-fire-dark;
+}
+
+@utility nav-link-active {
+  @apply bg-fire-dark text-white hover:bg-fire-dark hover:text-white;
+}
+
+@utility badge-soft {
+  @apply inline-flex items-center rounded-full border border-fire-border bg-fire-soft px-3 py-1 text-dashboard-xs font-semibold text-fire-dark;
+}
+
+@utility stat-value {
+  @apply text-3xl font-semibold tracking-tight text-fire-dark;
+}
+
+@utility stat-label {
+  @apply text-dashboard-sm font-medium text-fire-muted;
+}
+
+@utility table-head {
+  @apply bg-fire-soft text-left text-dashboard-xs font-semibold uppercase tracking-[0.18em] text-fire-muted;
+}
+
+@utility table-cell {
+  @apply px-4 py-4 text-dashboard-sm text-fire-ink;
+}

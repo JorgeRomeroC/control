@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Ingresar | Factoring Ops Monitor{% endblock %}
+
+{% block body %}
+  <main class="relative min-h-screen bg-fire-card p-4 sm:p-6">
+    <div class="relative flex min-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-[2rem] bg-fire-card lg:flex-row">
+      <section class="flex w-full flex-1 flex-col lg:w-1/2">
+        <div class="mx-auto w-full max-w-xl px-4 pb-6 pt-8 sm:px-6 lg:px-10">
+          <a
+            href="{% url 'dashboard' %}"
+            class="inline-flex items-center gap-2 text-dashboard-sm text-fire-muted hover:text-fire-dark"
+          >
+            <svg
+              class="stroke-current"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+            >
+              <path
+                d="M12.7083 5L7.5 10.2083L12.7083 15.4167"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            Volver al panel
+          </a>
+        </div>
+
+        <div class="flex flex-1 items-center">
+          <div class="mx-auto w-full max-w-xl px-4 pb-10 sm:px-6 lg:px-10">
+            <div class="max-w-md">
+              <div class="mb-8">
+                <p class="text-dashboard-xs font-semibold uppercase tracking-[0.28em] text-fire-muted">
+                  Acceso seguro
+                </p>
+                <h1 class="mt-3 text-4xl font-semibold tracking-tight">Ingresar</h1>
+                <p class="mt-3 text-dashboard-sm text-fire-muted">
+                  Ingresa con tu correo electrónico y contraseña para acceder al panel operativo.
+                </p>
+              </div>
+
+              <div class="rounded-3xl border border-fire-border bg-fire-soft/55 p-3">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <span class="flex items-center justify-center rounded-2xl border border-fire-border bg-fire-card px-5 py-3 text-dashboard-sm font-medium text-fire-muted">
+                    Acceso por correo
+                  </span>
+                  <span class="flex items-center justify-center rounded-2xl border border-dashed border-fire-border px-5 py-3 text-dashboard-sm font-medium text-fire-muted/80">
+                    Tenant por organización
+                  </span>
+                </div>
+              </div>
+
+              <div class="relative py-6">
+                <div class="absolute inset-0 flex items-center">
+                  <div class="w-full border-t border-fire-border"></div>
+                </div>
+                <div class="relative flex justify-center">
+                  <span class="bg-fire-card px-4 text-dashboard-xs font-semibold uppercase tracking-[0.2em] text-fire-muted">
+                    Credenciales
+                  </span>
+                </div>
+              </div>
+
+              <form method="post" class="space-y-5">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                  <div class="rounded-2xl border border-fire-danger/30 bg-red-50 px-4 py-3 text-dashboard-sm text-fire-danger">
+                    {% for error in form.non_field_errors %}
+                      <p>{{ error }}</p>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                <div>
+                  <label for="{{ form.username.id_for_label }}" class="mb-2 block text-dashboard-sm font-medium text-fire-dark">
+                    Correo electrónico <span class="text-fire-danger">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    name="{{ form.username.html_name }}"
+                    id="{{ form.username.id_for_label }}"
+                    value="{{ form.username.value|default:'' }}"
+                    placeholder="nombre@empresa.com"
+                    required
+                    autofocus
+                    class="h-12 w-full rounded-2xl border border-fire-border bg-transparent px-4 text-dashboard-sm text-fire-ink shadow-[var(--shadow-soft)] outline-none transition focus:border-fire-primary focus:ring-2 focus:ring-fire-primary/15"
+                  />
+                  {% if form.username.errors %}
+                    <p class="mt-2 text-dashboard-xs text-fire-danger">{{ form.username.errors|join:", " }}</p>
+                  {% endif %}
+                </div>
+
+                <div>
+                  <label for="{{ form.password.id_for_label }}" class="mb-2 block text-dashboard-sm font-medium text-fire-dark">
+                    Contraseña <span class="text-fire-danger">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    name="{{ form.password.html_name }}"
+                    id="{{ form.password.id_for_label }}"
+                    placeholder="Ingresa tu contraseña"
+                    required
+                    class="h-12 w-full rounded-2xl border border-fire-border bg-transparent px-4 text-dashboard-sm text-fire-ink shadow-[var(--shadow-soft)] outline-none transition focus:border-fire-primary focus:ring-2 focus:ring-fire-primary/15"
+                  />
+                  {% if form.password.errors %}
+                    <p class="mt-2 text-dashboard-xs text-fire-danger">{{ form.password.errors|join:", " }}</p>
+                  {% endif %}
+                </div>
+
+                <div class="flex items-center justify-between gap-4">
+                  <p class="text-dashboard-xs text-fire-muted">
+                    El acceso se valida por organización activa.
+                  </p>
+                  <span class="badge-soft">Panel interno</span>
+                </div>
+
+                <button
+                  type="submit"
+                  class="flex h-12 w-full items-center justify-center rounded-2xl bg-fire-dark px-4 text-dashboard-sm font-semibold text-white transition hover:bg-fire-primary"
+                >
+                  Ingresar al sistema
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="relative hidden lg:grid lg:w-1/2 lg:place-items-center">
+        <div class="absolute inset-0 bg-fire-dark"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(185,200,167,0.18),transparent_35%),linear-gradient(160deg,rgba(94,140,122,0.18),rgba(45,90,76,0.92))]"></div>
+
+        <div class="relative z-10 mx-auto flex max-w-md flex-col items-center px-10 text-center text-white">
+          <div class="flex h-20 w-20 items-center justify-center rounded-[1.75rem] border border-white/15 bg-white/10 text-lg font-semibold backdrop-blur-sm">
+            FM
+          </div>
+          <h2 class="mt-8 text-4xl font-semibold tracking-tight text-white">
+            Control operativo para factoring
+          </h2>
+          <p class="mt-4 text-dashboard-base text-white/72">
+            Plataforma demo construida para visualizar organizaciones, usuarios, automatizaciones y monitoreo de procesos con una base multi-tenant clara.
+          </p>
+
+          <dl class="mt-10 grid w-full gap-4 text-left">
+            <div class="rounded-3xl border border-white/12 bg-white/8 px-5 py-4 backdrop-blur-sm">
+              <dt class="text-dashboard-xs font-semibold uppercase tracking-[0.22em] text-white/58">
+                Tenant activo
+              </dt>
+              <dd class="mt-2 text-dashboard-lg font-semibold text-white">
+                Aislamiento por organización
+              </dd>
+            </div>
+            <div class="rounded-3xl border border-white/12 bg-white/8 px-5 py-4 backdrop-blur-sm">
+              <dt class="text-dashboard-xs font-semibold uppercase tracking-[0.22em] text-white/58">
+                Acceso
+              </dt>
+              <dd class="mt-2 text-dashboard-lg font-semibold text-white">
+                Autenticación por correo electrónico
+              </dd>
+            </div>
+            <div class="rounded-3xl border border-white/12 bg-white/8 px-5 py-4 backdrop-blur-sm">
+              <dt class="text-dashboard-xs font-semibold uppercase tracking-[0.22em] text-white/58">
+                Base técnica
+              </dt>
+              <dd class="mt-2 text-dashboard-lg font-semibold text-white">
+                Django, Tailwind y arquitectura escalable
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </main>
+{% endblock %}
