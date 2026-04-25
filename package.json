@@ -1,0 +1,13 @@
+{
+  "name": "factoring-ops-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:css": "npx @tailwindcss/cli -i ./src/static/css/input.css -o ./src/static/css/styles.css --minify",
+    "watch:css": "npx @tailwindcss/cli -i ./src/static/css/input.css -o ./src/static/css/styles.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.11",
+    "tailwindcss": "^4.1.11"
+  }
+}

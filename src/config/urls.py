@@ -16,8 +16,14 @@ Including another URLconf
 """
 
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import path
+
+from src.core.views import DashboardView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("", DashboardView.as_view(), name="dashboard"),
+    path("ingresar/", auth_views.LoginView.as_view(), name="login"),
+    path("salir/", auth_views.LogoutView.as_view(), name="logout"),
 ]
