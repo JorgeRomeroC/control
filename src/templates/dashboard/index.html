@@ -1,43 +1,140 @@
-{% extends "base.html" %}
+{% extends "dashboard/layout.html" %}
 
-{% block title %}Dashboard | Factoring Ops Monitor{% endblock %}
-
-{% block body %}
-  {% include "partials/dashboard_preloader.html" %}
-  <div class="min-h-screen bg-fire-bg">
-    <input type="checkbox" id="sidebar-toggle" class="peer sr-only">
-
-    {% include "partials/dashboard_sidebar.html" %}
-
-    <div class="min-h-screen lg:pl-60">
-      {% include "partials/dashboard_overlay.html" %}
-      {% include "partials/dashboard_header.html" %}
-
-      <main class="px-4 py-6 lg:px-6">
-        {% include "partials/dashboard_breadcrumb.html" with page_title="Dashboard" %}
-
+{% block dashboard_content %}
         {% if active_organization and active_membership %}
-          <section class="grid gap-4 md:grid-cols-3">
-            <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
-              <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Organización</p>
-              <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ active_organization.name }}</p>
-              <p class="mt-2 text-sm text-fire-muted">Tenant activo del usuario autenticado.</p>
-            </article>
-
-            <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
-              <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Miembros activos</p>
-              <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ stats.active_members_count }}</p>
-              <p class="mt-2 text-sm text-fire-muted">Usuarios habilitados dentro de esta organización.</p>
-            </article>
-
-            <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
-              <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Rol actual</p>
-              <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ active_membership.get_role_display }}</p>
-              <p class="mt-2 text-sm text-fire-muted">Nivel de acceso del usuario actual en el tenant.</p>
-            </article>
+          <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {% include "partials/dashboard_stat_card.html" with label="Jobs hoy" value=stats.jobs_today_count help_text="Ejecuciones creadas hoy para la organización activa." %}
+            {% include "partials/dashboard_stat_card.html" with label="Éxito" value=stats.jobs_success_count help_text="Jobs finalizados correctamente en el tenant." %}
+            {% include "partials/dashboard_stat_card.html" with label="Reintentos" value=stats.jobs_retry_count help_text="Jobs actualmente marcados para reintento." %}
+            {% include "partials/dashboard_stat_card.html" with label="Bloqueos" value=stats.jobs_blocked_count help_text="Jobs detenidos por bloqueo, captcha o intervención requerida." %}
           </section>
 
           <section class="mt-6 grid gap-6 xl:grid-cols-[1.5fr_0.95fr]">
+            <article class="overflow-hidden rounded-2xl border border-fire-border bg-fire-card">
+              <div class="border-b border-fire-border px-5 py-4">
+                <h3 class="text-lg font-semibold text-fire-dark">Jobs recientes</h3>
+                <p class="mt-1 text-sm text-fire-muted">Seguimiento de ejecuciones por fuente dentro de la organización activa.</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full">
+                  <thead>
+                    <tr class="table-head">
+                      <th class="px-4 py-4">Fuente</th>
+                      <th class="px-4 py-4">Tipo</th>
+                      <th class="px-4 py-4">Estado</th>
+                      <th class="px-4 py-4">Intentos</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for job in recent_jobs %}
+                      <tr class="border-t border-fire-border">
+                        <td class="table-cell">
+                          <div class="flex flex-col">
+                            <span class="font-medium">{{ job.data_source.name }}</span>
+                            <span class="text-dashboard-xs text-fire-muted">{{ job.created_at|date:"d/m/Y H:i" }}</span>
+                          </div>
+                        </td>
+                        <td class="table-cell">{{ job.get_job_type_display }}</td>
+                        <td class="table-cell">
+                          <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">{{ job.get_status_display }}</span>
+                        </td>
+                        <td class="table-cell">{{ job.attempts }} / {{ job.max_attempts }}</td>
+                      </tr>
+                    {% empty %}
+                      <tr>
+                        <td colspan="4" class="px-4 py-8 text-center text-sm text-fire-muted">
+                          Todavía no hay jobs registrados para la organización activa.
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <div class="space-y-6">
+              <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+                <h3 class="text-lg font-semibold text-fire-dark">Resumen operativo</h3>
+                <dl class="mt-4 space-y-4 text-sm">
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-fire-muted">Organización</dt>
+                    <dd class="font-medium text-fire-dark">{{ active_organization.name }}</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-fire-muted">Slug</dt>
+                    <dd class="font-medium text-fire-dark">{{ active_organization.slug }}</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-fire-muted">Fuentes activas</dt>
+                    <dd class="font-medium text-fire-dark">{{ source_statuses|length }}</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <dt class="text-fire-muted">Miembros activos</dt>
+                    <dd class="font-medium text-fire-dark">{{ stats.active_members_count }}</dd>
+                  </div>
+                </dl>
+              </article>
+
+              <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+                <h3 class="text-lg font-semibold text-fire-dark">Estado por fuente</h3>
+                <ul class="mt-4 space-y-3">
+                  {% for source in source_statuses %}
+                    <li class="rounded-xl border border-fire-border px-4 py-3">
+                      <div class="flex items-center justify-between gap-4">
+                        <div>
+                          <p class="font-medium text-fire-dark">{{ source.name }}</p>
+                          <p class="mt-1 text-xs text-fire-muted">{{ source.get_source_type_display }} · Riesgo {{ source.get_block_risk_level_display|lower }}</p>
+                        </div>
+                        {% if source.running_jobs %}
+                          <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">En ejecución</span>
+                        {% elif source.blocked_jobs %}
+                          <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">Bloqueada</span>
+                        {% elif source.done_jobs %}
+                          <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">Operativa</span>
+                        {% else %}
+                          <span class="text-xs text-fire-muted">Sin actividad</span>
+                        {% endif %}
+                      </div>
+                      <div class="mt-3 flex items-center justify-between gap-4 text-xs text-fire-muted">
+                        <span>Total jobs: {{ source.total_jobs }}</span>
+                        <span>Bloqueos: {{ source.blocked_jobs }}</span>
+                      </div>
+                    </li>
+                  {% empty %}
+                    <li class="rounded-xl border border-fire-border px-4 py-4 text-sm text-fire-muted">
+                      Aún no hay fuentes configuradas para la organización activa.
+                    </li>
+                  {% endfor %}
+                </ul>
+              </article>
+            </div>
+          </section>
+
+          <section class="mt-6 grid gap-6 xl:grid-cols-[1.15fr_1fr]">
+            <article class="overflow-hidden rounded-2xl border border-fire-border bg-fire-card">
+              <div class="border-b border-fire-border px-5 py-4">
+                <h3 class="text-lg font-semibold text-fire-dark">Eventos recientes</h3>
+                <p class="mt-1 text-sm text-fire-muted">Trazabilidad legible para el flujo operativo de automatizaciones.</p>
+              </div>
+              <div class="divide-y divide-fire-border">
+                {% for event in recent_events %}
+                  <div class="px-5 py-4">
+                    <div class="flex items-start justify-between gap-4">
+                      <div>
+                        <p class="font-medium text-fire-dark">{{ event.message }}</p>
+                        <p class="mt-1 text-xs text-fire-muted">{{ event.job.data_source.name }} · {{ event.get_event_type_display }} · {{ event.created_at|date:"d/m/Y H:i" }}</p>
+                      </div>
+                      <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">Job #{{ event.job_id }}</span>
+                    </div>
+                  </div>
+                {% empty %}
+                  <div class="px-5 py-8 text-sm text-fire-muted">
+                    Todavía no hay eventos operativos para mostrar.
+                  </div>
+                {% endfor %}
+              </div>
+            </article>
+
             <article class="overflow-hidden rounded-2xl border border-fire-border bg-fire-card">
               <div class="border-b border-fire-border px-5 py-4">
                 <h3 class="text-lg font-semibold text-fire-dark">Miembros del tenant</h3>
@@ -83,49 +180,6 @@
                 </table>
               </div>
             </article>
-
-            <div class="space-y-6">
-              <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
-                <h3 class="text-lg font-semibold text-fire-dark">Resumen</h3>
-                <dl class="mt-4 space-y-4 text-sm">
-                  <div class="flex items-center justify-between gap-4">
-                    <dt class="text-fire-muted">Slug</dt>
-                    <dd class="font-medium text-fire-dark">{{ active_organization.slug }}</dd>
-                  </div>
-                  <div class="flex items-center justify-between gap-4">
-                    <dt class="text-fire-muted">Correo</dt>
-                    <dd class="font-medium text-fire-dark">{{ request.user.email }}</dd>
-                  </div>
-                  <div class="flex items-center justify-between gap-4">
-                    <dt class="text-fire-muted">Administradores</dt>
-                    <dd class="font-medium text-fire-dark">{{ stats.admin_members_count }}</dd>
-                  </div>
-                  <div class="flex items-center justify-between gap-4">
-                    <dt class="text-fire-muted">Accesos compartidos</dt>
-                    <dd class="font-medium text-fire-dark">{{ stats.multi_organization_members_count }}</dd>
-                  </div>
-                </dl>
-              </article>
-
-              <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
-                <h3 class="text-lg font-semibold text-fire-dark">Organizaciones disponibles</h3>
-                <ul class="mt-4 space-y-3">
-                  {% for membership in user_memberships %}
-                    <li class="flex items-center justify-between gap-4 rounded-xl border border-fire-border px-4 py-3">
-                      <div>
-                        <p class="font-medium text-fire-dark">{{ membership.organization.name }}</p>
-                        <p class="mt-1 text-xs text-fire-muted">{{ membership.get_role_display }}</p>
-                      </div>
-                      {% if membership.organization_id == active_organization.id %}
-                        <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">Activa</span>
-                      {% else %}
-                        <span class="text-xs text-fire-muted">Disponible</span>
-                      {% endif %}
-                    </li>
-                  {% endfor %}
-                </ul>
-              </article>
-            </div>
           </section>
         {% else %}
           <section class="rounded-2xl border border-fire-border bg-fire-card px-6 py-8">
@@ -135,7 +189,4 @@
             </p>
           </section>
         {% endif %}
-      </main>
-    </div>
-  </div>
 {% endblock %}

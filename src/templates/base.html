@@ -1,7 +1,7 @@
-{% load static %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
   <head>
+    {% load static %}
     <meta charset="UTF-8" />
     <meta
       name="viewport"
@@ -9,6 +9,8 @@
     />
     <title>{% block title %}Factoring Ops Monitor{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+    <script src="{% static 'src/js/preloader.js' %}" defer></script>
+    <script src="{% static 'src/js/modal.js' %}" defer></script>
   </head>
   <body class="{% block body_class %}{% endblock %}">
     {% block body %}{% endblock %}

@@ -19,11 +19,22 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from src.core.views import DashboardView
+from src.core.views import AutomationsView, DashboardView, DataSourcesView, MembersView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", DashboardView.as_view(), name="dashboard"),
+    path("usuarios/", MembersView.as_view(), name="dashboard_users"),
+    path(
+        "automatizaciones/",
+        AutomationsView.as_view(),
+        name="dashboard_automations",
+    ),
+    path(
+        "fuentes-externas/",
+        DataSourcesView.as_view(),
+        name="dashboard_data_sources",
+    ),
     path("ingresar/", auth_views.LoginView.as_view(), name="login"),
     path("salir/", auth_views.LogoutView.as_view(), name="logout"),
 ]
