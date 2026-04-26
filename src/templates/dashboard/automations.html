@@ -9,6 +9,36 @@
       {% include "partials/dashboard_stat_card.html" with label="Bloqueos" value=stats.jobs_blocked_count help_text="Jobs detenidos por captcha, bloqueo o revisión manual." %}
     </section>
 
+    <section class="mt-6 rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+      <form method="post" class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        {% csrf_token %}
+        <div>
+          <h3 class="text-lg font-semibold text-fire-dark">Acciones operativas</h3>
+          <p class="mt-1 text-sm text-fire-muted">
+            Selecciona jobs en estado pendiente o reintento, o procesa toda la cola visible del tenant.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            name="action"
+            value="enqueue_pending"
+            class="rounded-xl border border-fire-border bg-fire-bg px-4 py-2 text-sm font-medium text-fire-dark"
+          >
+            Procesar pendientes
+          </button>
+          <button
+            type="submit"
+            name="action"
+            value="enqueue_selected"
+            class="rounded-xl bg-fire-primary px-4 py-2 text-sm font-medium text-white"
+          >
+            Enviar seleccionados a cola
+          </button>
+        </div>
+      </form>
+    </section>
+
     <section class="mt-6 grid gap-6 xl:grid-cols-[1.45fr_1fr]">
       <article class="overflow-hidden rounded-2xl border border-fire-border bg-fire-card">
         <div class="border-b border-fire-border px-5 py-4">
@@ -16,41 +46,67 @@
           <p class="mt-1 text-sm text-fire-muted">Estado, prioridad y trazabilidad visible de las automatizaciones del tenant.</p>
         </div>
         <div class="overflow-x-auto">
-          <table class="min-w-full">
-            <thead>
-              <tr class="table-head">
-                <th class="px-4 py-4">Fuente</th>
-                <th class="px-4 py-4">Tipo</th>
-                <th class="px-4 py-4">Estado</th>
-                <th class="px-4 py-4">Prioridad</th>
-                <th class="px-4 py-4">Intentos</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for job in all_jobs %}
-                <tr class="border-t border-fire-border">
-                  <td class="table-cell">
-                    <div class="flex flex-col">
-                      <span class="font-medium">{{ job.data_source.name }}</span>
-                      <span class="text-dashboard-xs text-fire-muted">{{ job.created_at|date:"d/m/Y H:i" }}</span>
-                    </div>
-                  </td>
-                  <td class="table-cell">{{ job.get_job_type_display }}</td>
-                  <td class="table-cell">
-                    <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">{{ job.get_status_display }}</span>
-                  </td>
-                  <td class="table-cell">{{ job.get_priority_display }}</td>
-                  <td class="table-cell">{{ job.attempts }} / {{ job.max_attempts }}</td>
+          <form method="post">
+            {% csrf_token %}
+            <table class="min-w-full">
+              <thead>
+                <tr class="table-head">
+                  <th class="px-4 py-4">Seleccionar</th>
+                  <th class="px-4 py-4">Fuente</th>
+                  <th class="px-4 py-4">Tipo</th>
+                  <th class="px-4 py-4">Estado</th>
+                  <th class="px-4 py-4">Prioridad</th>
+                  <th class="px-4 py-4">Intentos</th>
                 </tr>
-              {% empty %}
-                <tr>
-                  <td colspan="5" class="px-4 py-8 text-center text-sm text-fire-muted">
-                    Aún no existen jobs para la organización activa.
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {% for job in all_jobs %}
+                  <tr class="border-t border-fire-border">
+                    <td class="table-cell">
+                      {% if job.status == "pending" or job.status == "retry" %}
+                        <input
+                          type="checkbox"
+                          name="selected_jobs"
+                          value="{{ job.id }}"
+                          class="h-4 w-4 rounded border-fire-border text-fire-primary"
+                        >
+                      {% else %}
+                        <span class="text-xs text-fire-muted">No aplica</span>
+                      {% endif %}
+                    </td>
+                    <td class="table-cell">
+                      <div class="flex flex-col">
+                        <span class="font-medium">{{ job.data_source.name }}</span>
+                        <span class="text-dashboard-xs text-fire-muted">{{ job.created_at|date:"d/m/Y H:i" }}</span>
+                      </div>
+                    </td>
+                    <td class="table-cell">{{ job.get_job_type_display }}</td>
+                    <td class="table-cell">
+                      <span class="rounded-full bg-fire-bg px-3 py-1 text-xs font-medium text-fire-dark">{{ job.get_status_display }}</span>
+                    </td>
+                    <td class="table-cell">{{ job.get_priority_display }}</td>
+                    <td class="table-cell">{{ job.attempts }} / {{ job.max_attempts }}</td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="6" class="px-4 py-8 text-center text-sm text-fire-muted">
+                      Aún no existen jobs para la organización activa.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <div class="border-t border-fire-border px-5 py-4">
+              <button
+                type="submit"
+                name="action"
+                value="enqueue_selected"
+                class="rounded-xl bg-fire-primary px-4 py-2 text-sm font-medium text-white"
+              >
+                Enviar seleccionados a cola
+              </button>
+            </div>
+          </form>
         </div>
       </article>
 

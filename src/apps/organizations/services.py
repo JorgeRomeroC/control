@@ -2,6 +2,7 @@ from src.apps.organizations.models import OrganizationMembership
 
 
 def get_active_organization_membership_for_user(user):
+    """Resuelve la membresía activa priorizando la organización por defecto."""
     prefetched_memberships = getattr(user, "_prefetched_objects_cache", {}).get(
         "organization_memberships"
     )
@@ -32,6 +33,7 @@ def get_active_organization_membership_for_user(user):
 
 
 def get_active_organization_for_user(user):
+    """Obtiene la organización activa del usuario a partir de su membresía vigente."""
     membership = get_active_organization_membership_for_user(user)
     if membership is None:
         return None
@@ -39,6 +41,7 @@ def get_active_organization_for_user(user):
 
 
 def get_default_active_user_for_organization(organization):
+    """Devuelve el usuario preferente de una organización activa para tareas demo."""
     membership = (
         OrganizationMembership.objects.with_related()
         .active()

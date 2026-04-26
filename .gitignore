@@ -40,3 +40,9 @@ htmlcov/
 node_modules
 node_modules/*
 identifier.sqlite
+package-lock.json
+.vscode/PythonImportHelper-v2-Completion.json
+src/static/.DS_Store
+src/.DS_Store
+.DS_Store
+.vscode
