@@ -33,6 +33,7 @@ PROJECT_APPS = [
     "src.core.apps.CoreConfig",
     "src.apps.accounts.apps.AccountsConfig",
     "src.apps.organizations.apps.OrganizationsConfig",
+    "src.apps.companies.apps.CompaniesConfig",
     "src.apps.automations.apps.AutomationsConfig",
 ]
 

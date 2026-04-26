@@ -52,6 +52,7 @@
               <thead>
                 <tr class="table-head">
                   <th class="px-4 py-4">Seleccionar</th>
+                  <th class="px-4 py-4">Empresa</th>
                   <th class="px-4 py-4">Fuente</th>
                   <th class="px-4 py-4">Tipo</th>
                   <th class="px-4 py-4">Estado</th>
@@ -75,6 +76,16 @@
                       {% endif %}
                     </td>
                     <td class="table-cell">
+                      {% if job.company %}
+                        <div class="flex flex-col">
+                          <span class="font-medium">{{ job.company.razon_social }}</span>
+                          <span class="text-dashboard-xs text-fire-muted">{{ job.company.rut }}</span>
+                        </div>
+                      {% else %}
+                        <span class="text-fire-muted">Sin empresa</span>
+                      {% endif %}
+                    </td>
+                    <td class="table-cell">
                       <div class="flex flex-col">
                         <span class="font-medium">{{ job.data_source.name }}</span>
                         <span class="text-dashboard-xs text-fire-muted">{{ job.created_at|date:"d/m/Y H:i" }}</span>
@@ -89,7 +100,7 @@
                   </tr>
                 {% empty %}
                   <tr>
-                    <td colspan="6" class="px-4 py-8 text-center text-sm text-fire-muted">
+                    <td colspan="7" class="px-4 py-8 text-center text-sm text-fire-muted">
                       Aún no existen jobs para la organización activa.
                     </td>
                   </tr>
@@ -119,7 +130,9 @@
           {% for event in all_events %}
             <div class="px-5 py-4">
               <p class="font-medium text-fire-dark">{{ event.message }}</p>
-              <p class="mt-1 text-xs text-fire-muted">{{ event.job.data_source.name }} · {{ event.get_event_type_display }} · Job #{{ event.job_id }}</p>
+              <p class="mt-1 text-xs text-fire-muted">
+                {% if event.job.company %}{{ event.job.company.razon_social }} · {% endif %}{{ event.job.data_source.name }} · {{ event.get_event_type_display }} · Job #{{ event.job_id }}
+              </p>
             </div>
           {% empty %}
             <div class="px-5 py-8 text-sm text-fire-muted">
