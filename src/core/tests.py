@@ -132,13 +132,16 @@ class DashboardViewTests(TestCase):
     def test_navigation_pages_render_for_authenticated_user(self):
         self.client.force_login(self.user)
 
+        companies_response = self.client.get(reverse("dashboard_companies"))
         users_response = self.client.get(reverse("dashboard_users"))
         automations_response = self.client.get(reverse("dashboard_automations"))
         data_sources_response = self.client.get(reverse("dashboard_data_sources"))
 
+        self.assertEqual(companies_response.status_code, 200)
         self.assertEqual(users_response.status_code, 200)
         self.assertEqual(automations_response.status_code, 200)
         self.assertEqual(data_sources_response.status_code, 200)
+        self.assertContains(companies_response, "Registrar empresa")
         self.assertContains(users_response, "Usuarios del tenant")
         self.assertContains(automations_response, "Listado operativo de jobs")
         self.assertContains(data_sources_response, "Fuentes externas configuradas")

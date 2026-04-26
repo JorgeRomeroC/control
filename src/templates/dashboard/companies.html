@@ -1,0 +1,99 @@
+{% extends "dashboard/layout.html" %}
+
+{% block dashboard_content %}
+  {% if active_organization and active_membership %}
+    <section class="grid gap-4 md:grid-cols-3">
+      <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+        <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Organización</p>
+        <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ active_organization.name }}</p>
+        <p class="mt-2 text-sm text-fire-muted">Tenant activo para gestionar empresas consultables.</p>
+      </article>
+      <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+        <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Empresas visibles</p>
+        <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ companies|length }}</p>
+        <p class="mt-2 text-sm text-fire-muted">Empresas registradas dentro de la organización activa.</p>
+      </article>
+      <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+        <p class="text-xs uppercase tracking-[0.18em] text-fire-muted">Fuentes activas</p>
+        <p class="mt-3 text-2xl font-semibold text-fire-dark">{{ stats.active_sources_count }}</p>
+        <p class="mt-2 text-sm text-fire-muted">Fuentes disponibles para crear jobs multi-fuente.</p>
+      </article>
+    </section>
+
+    <section class="mt-6 grid gap-6 xl:grid-cols-[0.95fr_1.45fr]">
+      <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-5">
+        <h3 class="text-lg font-semibold text-fire-dark">Registrar empresa</h3>
+        <p class="mt-1 text-sm text-fire-muted">Ingresa la empresa objetivo que la organización quiere consultar.</p>
+        <form method="post" class="mt-5 space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create_company">
+          <div>
+            <label for="{{ company_form.rut.id_for_label }}" class="mb-2 block text-sm font-medium text-fire-dark">RUT</label>
+            {{ company_form.rut }}
+          </div>
+          <div>
+            <label for="{{ company_form.razon_social.id_for_label }}" class="mb-2 block text-sm font-medium text-fire-dark">Razón social</label>
+            {{ company_form.razon_social }}
+          </div>
+          <button type="submit" class="rounded-xl bg-fire-primary px-4 py-2 text-sm font-medium text-white">
+            Guardar empresa
+          </button>
+        </form>
+      </article>
+
+      <article class="overflow-hidden rounded-2xl border border-fire-border bg-fire-card">
+        <div class="border-b border-fire-border px-5 py-4">
+          <h3 class="text-lg font-semibold text-fire-dark">Empresas del tenant</h3>
+          <p class="mt-1 text-sm text-fire-muted">Desde aquí puedes crear jobs de consulta multi-fuente para cada empresa.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="table-head">
+                <th class="px-4 py-4">Razón social</th>
+                <th class="px-4 py-4">RUT</th>
+                <th class="px-4 py-4">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for company in companies %}
+                <tr class="border-t border-fire-border">
+                  <td class="table-cell">
+                    <div class="flex flex-col">
+                      <span class="font-medium">{{ company.razon_social }}</span>
+                      <span class="text-dashboard-xs text-fire-muted">Creada el {{ company.created_at|date:"d/m/Y" }}</span>
+                    </div>
+                  </td>
+                  <td class="table-cell">{{ company.rut }}</td>
+                  <td class="table-cell">
+                    <form method="post">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="launch_company_jobs">
+                      <input type="hidden" name="company_id" value="{{ company.id }}">
+                      <button type="submit" class="rounded-xl border border-fire-border bg-fire-bg px-4 py-2 text-sm font-medium text-fire-dark">
+                        Crear jobs multi-fuente
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="3" class="px-4 py-8 text-center text-sm text-fire-muted">
+                    Aún no existen empresas registradas para la organización activa.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  {% else %}
+    <section class="rounded-2xl border border-fire-border bg-fire-card px-6 py-8">
+      <h3 class="text-lg font-semibold text-fire-dark">Sin organización activa</h3>
+      <p class="mt-3 max-w-2xl text-sm text-fire-muted">
+        El usuario autenticado no tiene una membresía activa o una organización predeterminada disponible.
+      </p>
+    </section>
+  {% endif %}
+{% endblock %}

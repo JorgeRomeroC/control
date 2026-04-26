@@ -5,35 +5,54 @@ from django.utils import timezone
 
 class DataSourceQuerySet(models.QuerySet):
     def active(self):
+        """Retorna solo fuentes habilitadas para operación."""
         return self.filter(is_active=True)
 
     def with_related(self):
+        """Incluye la organización para evitar consultas extra."""
         return self.select_related("organization")
 
 
 class AutomationJobQuerySet(models.QuerySet):
     def with_related(self):
-        return self.select_related("organization", "data_source", "triggered_by")
+        """Incluye relaciones clave para dashboard, workers y admin."""
+        return self.select_related(
+            "organization",
+            "company",
+            "data_source",
+            "triggered_by",
+        )
 
     def pending(self):
+        """Filtra jobs pendientes de ejecución."""
         return self.filter(status=AutomationJob.Status.PENDING)
 
     def running(self):
+        """Filtra jobs en ejecución."""
         return self.filter(status=AutomationJob.Status.RUNNING)
 
     def retrying(self):
+        """Filtra jobs marcados para reintento."""
         return self.filter(status=AutomationJob.Status.RETRY)
 
     def blocked(self):
+        """Filtra jobs detenidos por bloqueo o revisión manual."""
         return self.filter(status=AutomationJob.Status.BLOCKED)
 
     def done(self):
+        """Filtra jobs completados exitosamente."""
         return self.filter(status=AutomationJob.Status.DONE)
 
 
 class EventLogQuerySet(models.QuerySet):
     def with_related(self):
-        return self.select_related("organization", "job", "job__data_source")
+        """Incluye job, empresa y fuente para trazabilidad sin N+1."""
+        return self.select_related(
+            "organization",
+            "job",
+            "job__company",
+            "job__data_source",
+        )
 
 
 class DataSource(models.Model):
@@ -93,6 +112,7 @@ class DataSource(models.Model):
         ]
 
     def __str__(self):
+        """Retorna una etiqueta legible para la fuente y su tenant."""
         return f"{self.name} ({self.organization})"
 
 
@@ -123,6 +143,14 @@ class AutomationJob(models.Model):
         on_delete=models.CASCADE,
         related_name="automation_jobs",
         verbose_name="organización",
+    )
+    company = models.ForeignKey(
+        "companies.Company",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="automation_jobs",
+        verbose_name="empresa",
     )
     data_source = models.ForeignKey(
         DataSource,
@@ -188,10 +216,12 @@ class AutomationJob(models.Model):
         verbose_name_plural = "jobs de automatización"
 
     def __str__(self):
+        """Retorna una etiqueta operativa compacta del job."""
         return f"{self.get_job_type_display()} - {self.data_source.name}"
 
     @property
     def duration_seconds(self):
+        """Calcula la duración usando el tiempo actual si el job sigue abierto."""
         if self.started_at is None:
             return None
         finished_at = self.finished_at or timezone.now()
@@ -243,4 +273,5 @@ class EventLog(models.Model):
         verbose_name_plural = "logs de eventos"
 
     def __str__(self):
+        """Retorna una representación compacta del evento operativo."""
         return f"{self.get_event_type_display()} - {self.message}"

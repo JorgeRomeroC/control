@@ -6,6 +6,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from src.apps.companies.models import Company
 from src.apps.automations.models import AutomationJob, DataSource, EventLog
 from src.apps.automations.services import execute_automation_job
 from src.apps.automations.tasks import execute_automation_job_task
@@ -32,11 +33,17 @@ class AutomationModelsTests(TestCase):
             requires_login=True,
             uses_cookies=True,
         )
+        self.company = Company.objects.create(
+            organization=self.organization,
+            rut="76.000.000-1",
+            razon_social="Empresa Demo Uno SpA",
+        )
 
     def test_automation_job_duration_seconds_uses_started_and_finished_timestamps(self):
         """Verifica que la duración se calcule usando inicio y término del job."""
         job = AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.data_source,
             job_type=AutomationJob.JobType.SCRAPE,
             status=AutomationJob.Status.DONE,
@@ -51,6 +58,7 @@ class AutomationModelsTests(TestCase):
         """Asegura que un evento conserve metadata y relación con su job."""
         job = AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.data_source,
             triggered_by=self.user,
         )
@@ -98,21 +106,33 @@ class SeedDemoAutomationsCommandTests(TestCase):
 
         self.assertEqual(
             DataSource.objects.filter(organization=self.organization).count(),
-            3,
-        )
-        self.assertEqual(
-            AutomationJob.objects.filter(organization=self.organization).count(),
             5,
         )
         self.assertEqual(
+            AutomationJob.objects.filter(organization=self.organization).count(),
+            7,
+        )
+        self.assertEqual(
             EventLog.objects.filter(organization=self.organization).count(),
-            12,
+            18,
         )
         self.assertEqual(
             AutomationJob.objects.filter(organization=self.organization)
             .exclude(triggered_by=self.user)
             .count(),
             0,
+        )
+        self.assertTrue(
+            DataSource.objects.filter(
+                organization=self.organization,
+                name="SII",
+            ).exists()
+        )
+        self.assertTrue(
+            DataSource.objects.filter(
+                organization=self.organization,
+                name="TGR",
+            ).exists()
         )
 
     def test_seed_demo_automations_can_limit_generation_to_one_organization(self):
@@ -166,11 +186,17 @@ class AutomationExecutionServicesTests(TestCase):
             supports_cache=False,
             block_risk_level=DataSource.BlockRiskLevel.HIGH,
         )
+        self.company = Company.objects.create(
+            organization=self.organization,
+            rut="76.000.000-2",
+            razon_social="Empresa Worker Demo SpA",
+        )
 
     def test_execute_automation_job_marks_extract_job_as_done(self):
         """Comprueba que un job de extracción termine con estado exitoso."""
         job = AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.mock_source,
             job_type=AutomationJob.JobType.EXTRACT,
             status=AutomationJob.Status.PENDING,
@@ -189,6 +215,7 @@ class AutomationExecutionServicesTests(TestCase):
         """Verifica que un scraping de alto riesgo termine bloqueado."""
         job = AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.judicial_source,
             job_type=AutomationJob.JobType.SCRAPE,
             status=AutomationJob.Status.PENDING,
@@ -213,6 +240,7 @@ class AutomationExecutionServicesTests(TestCase):
         """Asegura que el comando de cola ejecute jobs pendientes en modo eager."""
         pending_job = AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.mock_source,
             job_type=AutomationJob.JobType.EXTRACT,
             status=AutomationJob.Status.PENDING,
@@ -220,6 +248,7 @@ class AutomationExecutionServicesTests(TestCase):
         )
         retry_job = AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.mock_source,
             job_type=AutomationJob.JobType.VALIDATE,
             status=AutomationJob.Status.RETRY,
@@ -249,6 +278,7 @@ class AutomationExecutionServicesTests(TestCase):
         """Valida que la tarea Celery invoque la ejecución del servicio."""
         job = AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.mock_source,
             job_type=AutomationJob.JobType.EXTRACT,
             status=AutomationJob.Status.PENDING,
@@ -286,17 +316,24 @@ class AutomationsInterfaceTests(TestCase):
             source_type=DataSource.SourceType.MOCK,
             supports_cache=True,
         )
+        self.company = Company.objects.create(
+            organization=self.organization,
+            rut="76.000.000-3",
+            razon_social="Empresa UI Demo SpA",
+        )
 
     def test_automations_page_renders_checkbox_for_queueable_jobs(self):
         """Muestra checkbox solo para jobs que pueden entrar a la cola."""
         AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.data_source,
             status=AutomationJob.Status.PENDING,
             triggered_by=self.user,
         )
         AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.data_source,
             status=AutomationJob.Status.DONE,
             triggered_by=self.user,
@@ -317,6 +354,7 @@ class AutomationsInterfaceTests(TestCase):
         """Encola desde UI los jobs seleccionados mediante checkbox."""
         pending_job = AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.data_source,
             status=AutomationJob.Status.PENDING,
             job_type=AutomationJob.JobType.EXTRACT,
@@ -349,6 +387,7 @@ class AutomationsInterfaceTests(TestCase):
         """Procesa desde UI todos los jobs pendientes o en retry del tenant."""
         pending_job = AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.data_source,
             status=AutomationJob.Status.PENDING,
             job_type=AutomationJob.JobType.EXTRACT,
@@ -356,6 +395,7 @@ class AutomationsInterfaceTests(TestCase):
         )
         retry_job = AutomationJob.objects.create(
             organization=self.organization,
+            company=self.company,
             data_source=self.data_source,
             status=AutomationJob.Status.RETRY,
             job_type=AutomationJob.JobType.VALIDATE,

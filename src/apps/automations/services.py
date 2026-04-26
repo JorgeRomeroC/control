@@ -3,7 +3,7 @@
 from django.db import transaction
 from django.utils import timezone
 
-from src.apps.automations.models import AutomationJob, EventLog
+from src.apps.automations.models import AutomationJob, DataSource, EventLog
 
 
 def get_job_for_execution(job_id):
@@ -19,6 +19,11 @@ def get_queueable_jobs(queryset):
             AutomationJob.Status.RETRY,
         ]
     )
+
+
+def get_active_data_sources_for_organization(organization):
+    """Obtiene las fuentes activas disponibles para una organización."""
+    return DataSource.objects.with_related().active().filter(organization=organization)
 
 
 def create_job_event(job, event_type, message, metadata_json=None):
@@ -101,6 +106,33 @@ def mark_job_as_failed(job, message, metadata_json=None):
         message=message,
         metadata_json=metadata_json,
     )
+
+
+@transaction.atomic
+def create_jobs_for_company(company, triggered_by):
+    """Crea jobs pendientes multi-fuente para una empresa del tenant activo."""
+    data_sources = get_active_data_sources_for_organization(company.organization)
+    created_jobs = []
+
+    for data_source in data_sources:
+        job = AutomationJob.objects.create(
+            organization=company.organization,
+            company=company,
+            data_source=data_source,
+            job_type=AutomationJob.JobType.SCRAPE,
+            status=AutomationJob.Status.PENDING,
+            priority=AutomationJob.Priority.NORMAL,
+            triggered_by=triggered_by,
+        )
+        create_job_event(
+            job=job,
+            event_type=EventLog.EventType.INFO,
+            message="Job creado desde la interfaz para consulta multi-fuente.",
+            metadata_json={"company_id": company.id},
+        )
+        created_jobs.append(job)
+
+    return created_jobs
 
 
 @transaction.atomic

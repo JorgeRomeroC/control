@@ -10,6 +10,22 @@ from src.apps.organizations.services import get_default_active_user_for_organiza
 
 DATA_SOURCES = [
     {
+        "name": "SII",
+        "source_type": DataSource.SourceType.TAX,
+        "requires_login": True,
+        "uses_cookies": True,
+        "supports_cache": False,
+        "block_risk_level": DataSource.BlockRiskLevel.MEDIUM,
+    },
+    {
+        "name": "TGR",
+        "source_type": DataSource.SourceType.TAX,
+        "requires_login": True,
+        "uses_cookies": True,
+        "supports_cache": True,
+        "block_risk_level": DataSource.BlockRiskLevel.MEDIUM,
+    },
+    {
         "name": "Equifax Mock",
         "source_type": DataSource.SourceType.MOCK,
         "requires_login": True,
@@ -36,6 +52,64 @@ DATA_SOURCES = [
 ]
 
 JOB_BLUEPRINTS = [
+    {
+        "slug": "sii-tax-status-ok",
+        "source_name": "SII",
+        "job_type": AutomationJob.JobType.VALIDATE,
+        "status": AutomationJob.Status.DONE,
+        "priority": AutomationJob.Priority.HIGH,
+        "attempts": 1,
+        "max_attempts": 3,
+        "start_offset_minutes": 110,
+        "duration_minutes": 4,
+        "error_message": "",
+        "events": [
+            (
+                EventLog.EventType.STARTED,
+                "Inicio de validación tributaria en SII.",
+                {"channel": "dashboard"},
+            ),
+            (
+                EventLog.EventType.LOGIN,
+                "Sesión tributaria autenticada correctamente.",
+                {"source": "SII"},
+            ),
+            (
+                EventLog.EventType.SUCCESS,
+                "Validación tributaria completada sin observaciones.",
+                {"tax_status": "vigente"},
+            ),
+        ],
+    },
+    {
+        "slug": "tgr-debt-cache-hit",
+        "source_name": "TGR",
+        "job_type": AutomationJob.JobType.EXTRACT,
+        "status": AutomationJob.Status.DONE,
+        "priority": AutomationJob.Priority.NORMAL,
+        "attempts": 1,
+        "max_attempts": 2,
+        "start_offset_minutes": 95,
+        "duration_minutes": 3,
+        "error_message": "",
+        "events": [
+            (
+                EventLog.EventType.STARTED,
+                "Inicio de consulta de deuda fiscal en TGR.",
+                {"channel": "dashboard"},
+            ),
+            (
+                EventLog.EventType.CACHE_HIT,
+                "Respuesta de TGR servida desde caché operativa.",
+                {"ttl_seconds": 180},
+            ),
+            (
+                EventLog.EventType.SUCCESS,
+                "Consulta de deuda fiscal completada.",
+                {"debt_found": False},
+            ),
+        ],
+    },
     {
         "slug": "equifax-sync-ok",
         "source_name": "Equifax Mock",
@@ -183,6 +257,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        """Sincroniza fuentes y jobs demo por organización activa."""
         organization_slug = options.get("organization_slug")
         organizations = self._get_organizations(organization_slug=organization_slug)
 
@@ -211,6 +286,7 @@ class Command(BaseCommand):
         self.stdout.write(f"Eventos sincronizados: {total_events}")
 
     def _get_organizations(self, organization_slug=None):
+        """Obtiene organizaciones activas, opcionalmente filtradas por slug."""
         organizations = Organization.objects.filter(is_active=True).order_by("name")
         if organization_slug:
             organizations = organizations.filter(slug=organization_slug)
@@ -227,6 +303,7 @@ class Command(BaseCommand):
         return organizations
 
     def _sync_data_sources(self, organization):
+        """Crea o actualiza las fuentes demo asociadas a una organización."""
         sources_by_name = {}
 
         for source_data in DATA_SOURCES:
@@ -247,6 +324,7 @@ class Command(BaseCommand):
         return sources_by_name
 
     def _sync_jobs_for_organization(self, organization, sources_by_name):
+        """Crea o actualiza los jobs demo visibles para una organización."""
         total_sources = len(sources_by_name)
         total_jobs = 0
         total_events = 0
@@ -304,6 +382,7 @@ class Command(BaseCommand):
         base_timestamp,
         sequence,
     ):
+        """Reemplaza los eventos de un job usando el blueprint demo definido."""
         EventLog.objects.filter(job=job).delete()
 
         events_created = 0
@@ -324,4 +403,5 @@ class Command(BaseCommand):
         return events_created
 
     def _get_trigger_user_for_organization(self, organization):
+        """Resuelve el usuario operativo por defecto para jobs demo del tenant."""
         return get_default_active_user_for_organization(organization)

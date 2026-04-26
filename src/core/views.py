@@ -21,6 +21,8 @@ class DashboardLayoutMixin(LoginRequiredMixin):
         active_organization = None
         if active_membership is not None:
             active_organization = active_membership.organization
+        self.active_membership = active_membership
+        self.active_organization = active_organization
         if active_organization is None or active_membership is None:
             return {
                 "active_organization": None,

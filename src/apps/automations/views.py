@@ -37,7 +37,9 @@ class AutomationsDashboardView(DashboardLayoutMixin, TemplateView):
         selected_jobs = form.cleaned_data["selected_jobs"]
 
         if action == AutomationBulkActionForm.ACTION_ENQUEUE_SELECTED:
-            jobs_queryset = self._get_queueable_jobs_queryset().filter(pk__in=selected_jobs)
+            jobs_queryset = self._get_queueable_jobs_queryset().filter(
+                pk__in=selected_jobs
+            )
             queued_jobs = enqueue_automation_jobs(jobs_queryset)
             messages.success(
                 request,
