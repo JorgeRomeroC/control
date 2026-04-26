@@ -15,6 +15,15 @@
 
       <main class="px-4 py-6 lg:px-6">
         {% include "partials/dashboard_breadcrumb.html" with page_title=page_title %}
+        {% if messages %}
+          <section class="mb-6 space-y-3">
+            {% for message in messages %}
+              <article class="rounded-2xl border border-fire-border bg-fire-card px-5 py-4 text-sm {% if message.tags == 'error' %}text-fire-danger{% else %}text-fire-dark{% endif %}">
+                {{ message }}
+              </article>
+            {% endfor %}
+          </section>
+        {% endif %}
         {% block dashboard_content %}{% endblock %}
       </main>
     </div>

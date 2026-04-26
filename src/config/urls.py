@@ -19,7 +19,8 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from src.core.views import AutomationsView, DashboardView, DataSourcesView, MembersView
+from src.apps.automations.views import AutomationsDashboardView
+from src.core.views import DashboardView, DataSourcesView, MembersView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -27,7 +28,7 @@ urlpatterns = [
     path("usuarios/", MembersView.as_view(), name="dashboard_users"),
     path(
         "automatizaciones/",
-        AutomationsView.as_view(),
+        AutomationsDashboardView.as_view(),
         name="dashboard_automations",
     ),
     path(

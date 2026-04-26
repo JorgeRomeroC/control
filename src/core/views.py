@@ -14,6 +14,7 @@ class DashboardLayoutMixin(LoginRequiredMixin):
     active_nav = "dashboard"
 
     def get_layout_context(self):
+        """Arma el contexto común del dashboard respetando el tenant activo."""
         active_membership = get_active_organization_membership_for_user(
             self.request.user
         )
@@ -147,6 +148,7 @@ class DashboardLayoutMixin(LoginRequiredMixin):
         }
 
     def get_context_data(self, **kwargs):
+        """Extiende el contexto base con layout, navegación y datos del tenant."""
         context = super().get_context_data(**kwargs)
         context.update(self.get_layout_context())
         context.update(
@@ -168,12 +170,6 @@ class MembersView(DashboardLayoutMixin, TemplateView):
     template_name = "dashboard/users.html"
     page_title = "Usuarios"
     active_nav = "users"
-
-
-class AutomationsView(DashboardLayoutMixin, TemplateView):
-    template_name = "dashboard/automations.html"
-    page_title = "Automatizaciones"
-    active_nav = "automations"
 
 
 class DataSourcesView(DashboardLayoutMixin, TemplateView):
